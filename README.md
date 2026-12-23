@@ -1,187 +1,289 @@
-# E-Commerce-Microservices
+# E-Commerce Microservices
 
-A Microservices-Based E-Commerce Backend built with Java and Spring Boot, featuring RESTful APIs, pagination, Redis caching, product and order management, authentication and authorization, and payment service integration. Designed for scalability, performance, and maintainability.
+A **Microservices-Based E-Commerce Backend** built using Java and Spring Boot. The application follows a distributed architecture with independent services for product management, authentication, order management, and payment processing.
 
-## Features
-
-### 1. Product Management
-- Manages product information using the Product model.
-- Supports product CRUD operations.
-- Organizes products using the Category model.
-- Implements pagination for efficient data retrieval.
-- Uses Redis caching to improve application performance.
-
-### 2. Authentication and Authorization
-- **User Registration:** Allows new users to register using their name, email, and password.
-- **User Login:** Authenticates users using their email and password.
-- **Password Encryption:** Uses BCrypt password hashing for secure password storage.
-- **JWT Authentication:** Generates and validates JWT access tokens.
-- **Token Validation:** Provides an API to validate access tokens.
-- **OAuth 2.0 Integration:** Supports authentication and authorization through a separate Authentication and Authorization Service.
-- **Role Management:** Allows creation and management of user roles.
-- **Role-Based Authorization:** Restricts access to protected APIs based on assigned user roles.
-- **User Identity Management:** Uses the authenticated user's identity to access user-specific resources.
-- **Address Management:** Allows authenticated users to manage their delivery addresses.
-- **Multiple Addresses:** Supports adding and retrieving multiple addresses for a user.
-- **Default Address:** Allows users to set a default delivery address.
-
-### 3. User Address Management
-- Create a new delivery address.
-- Retrieve all addresses belonging to the authenticated user.
-- Retrieve a particular address using its ID.
-- Update an existing address.
-- Delete an address.
-- Set or change the default delivery address.
-- Ensures users can manage only their own addresses through authenticated identity.
-
-### 4. Product Service Security
-- Spring Security integration.
-- JWT access token validation.
-- OAuth 2.0 Resource Server configuration.
-- Issuer URI configuration.
-- Role-based endpoint protection.
-
-### 5. Database Integration
-- MySQL database integration.
-- Spring Data JPA and Hibernate for database operations.
-- Entity-based data persistence.
-
-## Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| Java | Backend development |
-| Spring Boot | Application development |
-| Spring MVC | Application architecture |
-| Spring Security | Authentication and authorization |
-| OAuth 2.0 | Authorization framework integration |
-| JWT | Access token authentication |
-| BCrypt | Password hashing |
-| Spring Data JPA | Database access |
-| Hibernate | Object-relational mapping |
-| MySQL | Relational database |
-| Redis | Caching |
-| Maven | Dependency management |
-| Git & GitHub | Version control |
+The project focuses on scalability, security, maintainability, REST API design, and communication between microservices.
 
 ## Architecture
 
-The application follows a Microservices Architecture in which different services handle independent business responsibilities.
+The application consists of the following microservices:
 
-### Product Service
+```text
+                   Client / Frontend
+                          |
+          +---------------+----------------+
+          |               |                |
+          v               v                v
+    Authentication    Product Service   Order Service
+       Service             |                |
+          |                |                |
+          |                |                v
+          |                |           Payment Service
+          |                |                |
+          v                v                v
+        MySQL             MySQL          Razorpay
+          |
+       User Data
+```
 
-Responsible for product and category management.
+Each service is independently developed and responsible for a specific business domain.
 
-- Controller Layer: Handles incoming HTTP requests and API responses.
-- Service Layer: Contains business logic for products and categories.
-- Repository Layer: Performs database operations using Spring Data JPA.
-- Model Layer: Defines product and category entities.
-- Security Layer: Validates JWT access tokens and enforces access-control rules.
-- Cache Layer: Uses Redis to cache frequently accessed product data.
+## Microservices
 
-### Authentication Service
+### 1. Product Service
 
-Responsible for user authentication, authorization, role management, and address management.
+**Port:** `9090`
 
-- Controller Layer: Exposes authentication, role, and address management APIs.
-- Service Layer: Handles registration, login, token validation, role creation, and address operations.
-- Repository Layer: Performs database operations using Spring Data JPA.
-- Model Layer: Defines user, role, and address entities.
-- Security Layer: Handles authentication, password hashing, and access control.
-- DTO Layer: Handles request and response data transfer.
+Responsible for managing products and product categories.
 
-## Authentication and Authorization Flow
+**Features:**
+- Product creation and management.
+- Product retrieval.
+- Product update and deletion.
+- Category management.
+- Pagination for retrieving product data.
+- Spring Data JPA and Hibernate integration.
+- MySQL database integration.
+- Redis caching for frequently accessed product data.
+- Spring Security integration.
+- JWT-based authentication.
+- Role-based authorization.
 
-1. The client sends registration details to the Authentication Service.
-2. The Authentication Service creates a new user account and securely stores the encrypted password.
-3. The client sends login credentials to the Authentication Service.
-4. After successful authentication, the client receives a JWT access token.
-5. The client sends the token in the `Authorization` header when accessing protected Product Service APIs.
-6. Spring Security validates the JWT using the configured `issuer-uri`.
-7. Spring Security applies role-based authorization to determine whether the request is permitted.
-8. If the token is valid and the user has the required permissions, the request proceeds to the appropriate controller.
+**Architecture:**
 
-**Note:** The Product Service acts as an OAuth 2.0 Resource Server when configured to validate JWT access tokens issued by the Authentication Service.
+Follows the Spring MVC architecture:
 
-## Authentication Service APIs
+- Controller Layer
+- Service Layer
+- Repository Layer
+- Entity and DTO Layer
 
-**Base URL:** `http://localhost:9000`
+### 2. Authentication Service
 
-### Authentication APIs
+**Port:** `9000`
 
-| HTTP Method | Endpoint | Description |
+Responsible for user authentication, authorization, and address management.
+
+**Features:**
+- User registration and login.
+- Password hashing using BCrypt.
+- OAuth2 and JWT-based authentication.
+- JWT token generation and validation.
+- Role-based access control.
+- User and role management.
+- Secure communication with resource services.
+- User delivery address management.
+- Support for multiple delivery addresses.
+- Default delivery address management.
+
+**Authentication APIs:**
+
+| Method | Endpoint | Description |
 |---|---|---|
 | POST | `/auth/signup` | Register a new user |
 | POST | `/auth/login` | Authenticate user |
-| POST | `/auth/validate` | Validate JWT token |
+| POST | `/auth/validate` | Validate authentication token |
+| POST | `/role/add` | Add a role |
 
-### Role Management APIs
+**Address Management APIs:**
 
-| HTTP Method | Endpoint | Description |
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/role/add` | Create a new role |
-
-### User Address Management APIs
-
-| HTTP Method | Endpoint | Description |
-|---|---|---|
-| POST | `/users/addresses/CreateAddress` | Add a new delivery address |
-| GET | `/users/addresses/getAddresses` | Retrieve all user addresses |
+| POST | `/users/addresses/CreateAddress` | Create delivery address |
+| GET | `/users/addresses/getAddresses` | Retrieve user addresses |
 | GET | `/users/addresses/getAddressById/{addressId}` | Retrieve address by ID |
-| PUT | `/users/addresses/{addressId}` | Update an address |
-| DELETE | `/users/addresses/{addressId}` | Delete an address |
+| PUT | `/users/addresses/{addressId}` | Update delivery address |
+| DELETE | `/users/addresses/{addressId}` | Delete delivery address |
 | PATCH | `/users/addresses/{addressId}/default` | Set default address |
 
-**Security:** Address management endpoints use the authenticated user's identity to identify the owner of the requested addresses.
+### 3. Order Service
+
+**Port:** `8000`
+
+Responsible for order creation, order retrieval, and delivery address management.
+
+**Features:**
+- Order creation.
+- Order retrieval.
+- Product information integration.
+- User authentication using JWT.
+- Integration with Authentication Service.
+- Delivery address attachment to orders.
+- Payment confirmation handling.
+- Order status updates through payment notifications.
+
+**Order Management APIs:**
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/order/createOrder` | Create an order |
+| GET | `/order/get/{id}` | Retrieve order details |
+| POST | `/order/placeOrder` | Place an order (implementation in progress) |
+| POST | `/order/notify` | Receive payment notification |
+
+**Delivery Address APIs:**
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/Deliveries/attach/{ordId}` | Attach delivery address to an order |
+| GET | `/Deliveries/{ordId}/delivery-address` | Retrieve order delivery address |
+
+### 4. Payment Service
+
+Responsible for payment processing and communication with the Razorpay payment gateway.
+
+**Features:**
+- Razorpay payment integration.
+- Payment link generation.
+- Payment status handling.
+- Webhook integration.
+- Webhook signature verification using HMAC.
+- Payment success and expiration event handling.
+- Communication with Order Service.
+- Order payment status notification.
+
+**Payment Flow:**
+
+1. The client initiates the payment process.
+2. Payment Service communicates with Razorpay.
+3. A payment link is generated.
+4. Razorpay sends webhook notifications when payment events occur.
+5. Payment Service verifies the webhook signature.
+6. Payment Service extracts the order reference.
+7. Payment Service notifies Order Service.
+8. Order Service updates the corresponding order status.
+
+## Inter-Service Communication
+
+The microservices communicate through REST APIs.
+
+| Service | Communicates With | Purpose |
+|---|---|---|
+| Product Service | Authentication Service | JWT authentication and authorization |
+| Order Service | Product Service | Retrieve product information |
+| Order Service | Authentication Service | Retrieve user delivery address |
+| Payment Service | Order Service | Notify payment status |
+
+## Authentication and Authorization Flow
+
+The project uses JWT-based authentication with Spring Security and OAuth2 integration.
+
+1. The user registers or logs in through Authentication Service.
+2. Authentication Service authenticates the user.
+3. A JWT access token is generated.
+4. The client sends the JWT in the Authorization header.
+5. Other secured microservices validate the JWT.
+6. Role-based authorization determines whether the user can access a protected resource.
+
+Example:
+
+```http
+Authorization: Bearer <JWT_TOKEN>
+```
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Java |
+| Backend Framework | Spring Boot |
+| API Development | Spring MVC, REST APIs |
+| Security | Spring Security, OAuth2, JWT |
+| Password Security | BCrypt |
+| ORM | Spring Data JPA, Hibernate |
+| Database | MySQL |
+| Caching | Redis |
+| Payment Gateway | Razorpay |
+| Build Tool | Maven |
+| API Testing | Postman |
+| Version Control | Git, GitHub |
+| Webhook Integration | Razorpay Webhooks |
 
 ## Database
 
-The application uses **MySQL** as its relational database and **Spring Data JPA with Hibernate** to manage persistence.
+MySQL is used for persistent data storage.
 
-Redis is used for caching frequently accessed product information.
+Each microservice manages its own domain-specific data.
 
-### Core Domain Models
+Examples of entities include:
 
-**Product Service**
-- Product: Represents product information.
-- Category: Represents product categories.
+- **Product Service:** Product, Category
+- **Authentication Service:** User, Roles, Address
+- **Order Service:** Order and related order information
+- **Payment Service:** Payment-related information
 
-**Authentication Service**
-- User: Stores registered user information.
-- Roles: Defines user roles and authorization levels.
-- Address: Stores delivery addresses associated with users.
+## Project Structure
 
-## Environment Configuration
+```text
+E-Commerce-Microservices/
+│
+├── Product-Service/
+│   ├── src/
+│   ├── pom.xml
+│   └── ...
+│
+├── Authentication/
+│   ├── src/
+│   ├── pom.xml
+│   └── ...
+│
+├── Order-Service/
+│   ├── src/
+│   ├── pom.xml
+│   └── ...
+│
+├── Payment-Service/
+│   ├── src/
+│   ├── pom.xml
+│   └── ...
+│
+├── README.md
+└── .gitignore
+```
 
-The application uses environment variables to manage database credentials and sensitive configuration.
+## Configuration
+
+Each microservice has its own application configuration.
+
+Before running the application, configure:
+
+- MySQL database connection.
+- Redis connection.
+- Authentication Service issuer URI.
+- Inter-service communication URLs.
+- Razorpay credentials and webhook secret.
+
+**Important:** Store sensitive credentials in environment variables. Never commit database passwords, JWT signing keys, Razorpay secrets, or other credentials to GitHub.
 
 Example configuration:
 
 ```properties
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-
 spring.datasource.url=${DATABASE_URL}
 spring.datasource.username=${DATABASE_USERNAME}
 spring.datasource.password=${DATABASE_PASSWORD}
 
-server.port=9000
+spring.security.oauth2.resourceserver.jwt.issuer-uri=${AUTH_ISSUER_URI}
 ```
 
-Configure the required environment variables before running the services.
+## Running the Project
 
-Never commit database credentials, API keys, or JWT signing secrets to GitHub.
+1. Clone the repository:
 
-## Author
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+```
 
-Developed as a backend engineering project to practice:
+2. Open each microservice separately in your IDE.
 
-- Java and Spring Boot.
-- Microservices Architecture.
-- REST API Development.
-- Spring Security and OAuth 2.0.
-- JWT Authentication and Role-Based Authorization.
-- MySQL and Database Design.
-- Redis Caching.
-- Inter-service Communication.
+3. Configure the required database, Redis, and environment variables.
+
+4. Start the services in the following order:
+
+    - Authentication Service
+    - Product Service
+    - Order Service
+    - Payment Service
+
+5. Test the REST APIs using Postman.
+
 

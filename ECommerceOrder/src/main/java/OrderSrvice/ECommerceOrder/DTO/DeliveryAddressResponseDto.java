@@ -1,0 +1,22 @@
+package OrderSrvice.ECommerceOrder.DTO;
+
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class DeliveryAddressResponseDto {
+    private Long id;
+    private Long sourceAddressId;
+    private String fullName;
+    private String phoneNumber;
+    private String houseNumber;
+    private String street;
+    private String area;
+    private String landmark;
+    private String city;
+    private String state;
+    private String postalCode;
+    private String country;
+}
